@@ -1328,7 +1328,7 @@ async function tayfaGel(){await olunca(()=>!G.saidle);if(TF)return;const no=K.ta
 // ----- İkindi: tayfa dükkanın önünde ikinci kez toplanır; PlayStation'a gittilerse dönerler -----
 const IKINDI=[`O|Hasan gel gel, asıl bomba şimdi!`,`M|Hasan! Bir hakem lazım, çık.`,`Z|Hasan çık da şunları ayır.`,`O|Haso! Bunu duyman lazım, skandal!`,`M|Müşteri yoksa gel, varsa da gel.`,`Z|Çık lan, sensiz tadı yok.`],
  DONUS=[[`O|Geldik! Müco altı yedi.`,`M|Kol bozuktu lan.`,`Z|Üç kol değiştirdin, üçü de mi bozuktu?`],[`Z|Döndük. PS'ci bizi kovdu.`,`O|Müco kolu fırlattı be ya.`,`M|Elimden kaydı amk, terledi.`],[`M|Hasan döndük, kazandım!`,`O|Bilgisayara karşı kazandı.`,`Z|Kolay modda.`],[`O|Sandalye rahat değildi, geri geldik.`,`Z|Sandalye de senin için aynısını dedi.`,`M|Sahibi ikimizi uğurladı, Onur'u alkışladı gitti diye.`],[`Z|İki saat oynadık, bir gol atamadım.`,`M|Kendi kalene attın ya.`,`Z|O sayılmaz lan, sana öğretiyordum.`],[`M|Paramız bitti, geldik.`,`O|Senin paran yoktu ki, bizim bitti.`,`Z|Skandal de Onur, de de rahatla.`]];
-async function tayfaIkindi(){await olunca(()=>!G.saidle);if(G.saat>19||B.ikindi)return;B.ikindi=1;let don=null;
+async function tayfaIkindi(){await olunca(()=>!G.saidle);if(G.saat>19.8||B.ikindi)return;B.ikindi=1;let don=null;
  if(!TF){don=sirada('tdon',DONUS);const t={};Object.keys(TKIM).forEach((k,i)=>{const n=t[k]=ekle(KISI[TKIM[k][0]],-10.5-i*1.1,[2.5,2.9,2.2][i]);n.vit=1.75+i*.05;n.keyif=.7});TF={t,h:Object.values(t),bekle:0,sure:10,c:false};gorev('Tayfa geri geldi','PlayStation\'dan dönüyorlar')}
  else if(!TF.bekle)return;
  const f=TF,t=f.t;f.bekle=0;f.h.forEach(n=>n.bak=null);await Promise.all(Object.keys(t).map(k=>yuru(t[k],don?[[TYER[k][0]-1.2,TYER[k][1]],TYER[k]]:[TYER[k]])));tHepsi(V(1.6,0,-1));
@@ -1443,7 +1443,7 @@ async function teslimat(){const t=K.teslim.shift(),m=musBul(t.m),k=[...H4,...H6]
 function program(){const g=(K.gun-1)%30+1,ay=(K.gun-1)/30|0,hs=(K.gun-1)%7>=5,l=[],e=(s,f)=>l.push({s,f});let n=2+(hs||R()<.4?1:0)+(R()<.12*(etki('dukkan')+etki('telefon')*.6)?1:0)-(R()<.18&&K.gun>2?1:0);const ss=[8.35,11.1,15.4,17.6];for(let i=0;i<n;i++)e(ss[i]+(i?rnd(-.3,.5):0),musteri);
  e(12.3+rnd(-.3,.4),babaGel);if(K.gun%2===0)e(13.4,overlokTuru);else if(K.teslim.length)e(13.4,teslimat);e(K.gun===1?13.4:pick([10.1,14.6,16.7]),cayMolasi);if(R()<.4)e(18.4,cayMolasi);
  const sh=(k,s)=>{const r=mul(ay*977+k*31+7),v=new Set;while(v.size<s)v.add(3+(r()*27|0));return v.has(g)};// Onur, Müco ve Ozi her gün hep beraber gelir
- e(K.gun===1?10:pick([9.3,9.7,10.7]),tayfaGel);e(16.2+rnd(-.4,.4),tayfaIkindi);if(sh(3,2))e(9.8,()=>arkadas('laz'));return l.sort((a,b)=>a.s-b.s)}
+ e(K.gun===1?10:pick([9.3,9.7,10.7]),tayfaGel);e(K.gun%2===0||K.teslim.length?13.45:16.2+rnd(-.4,.4),tayfaIkindi);/* yola çıkılan günde dönünce hemen */if(sh(3,2))e(9.8,()=>arkadas('laz'));return l.sort((a,b)=>a.s-b.s)}
 async function gunOyna(){const g=(K.gun-1)%30+1;B={ciro:0,mal:0,gider:[],gelen:0,satis:0,puan:0};G.saat=8;G.akar=false;G.isikAcik=0;G.kepenk=0;G.sabirB=0;kepenkKur(0);C=null;TF=null;T4.sifir();T6.sifir();N.filter(n=>n!==said&&!n.yaya).forEach(kaldir);if(!said)said=ekle(KISI.said,5,1.15);saidYeri();arabaKoy();kaydet();
  await kes(S,null,.8,2.6,0);G.mod='yuru';$('hud').hidden=false;gorev('Kepengi aç');ses.ezgi();kara(0,1.2);yazi(`${g}. gün`,`${GUNAD[(K.gun-1)%7]}, saat 8.00`,4.2);
  await film([{a:V(-1.4,3.6,12.5),b:V(-.2,1.9,8.2),h:V(-1,3.4,0),k:V(-.1,2.2,0),s:3.6,f0:50,f1:52},{a:V(-2.7,.75,4.6),b:V(-1.6,1.3,4.4),h:V(.2,2.7,0),k:V(.3,2.3,0),s:2.2,f0:48,f1:44}]);
