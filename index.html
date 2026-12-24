@@ -995,10 +995,13 @@ const SOHBET={
   ['Tuğba Hanım\'ın psikoteknik testine girdim, "refleksin iyi" dedi.',['Esnaf refleksi o, müşteriyi kapıda yakalarsın.',20,'Kaçanı bile yakalıyorum, para üstü vermek için.'],['Direksiyonda da iyi olsan keşke.',15,'Kasiste uçan sensin Hasan, plakanı herkes biliyor.']],
   ['Annem haber yolladı, akşama mantı var. Gelir misin?',['Mantı varsa kepengi erken indiririm.',20,'Yoğurdu sarımsaklı, müşteriyle yakın konuşma sonra.'],['Bugün yorgunum, bir tabak ayır.',15,'Ayırırım da, Müco görürse sana tabağı kalır.']]]
 };
-let sohbetNo=0;const saidYakin=()=>said&&!C&&!said.otur&&!(said.yol&&said.yol.length)&&G.kepenk>.9&&G.akar&&!G.tasi&&G.hedef?.n!==said&&Math.hypot(said.g.position.x-P.x,said.g.position.z-P.z)<2.4;
-async function saidSohbet(){if(G.saidle)return;G.saidle=1;try{const bak0=said.bak;said.bak=cam.position;G.odak=said;await konus(said,'Said',pick(['Ooo Hasan, gel gel! Ben de sana bakıyordum.','Buyur komşu, ne var ne yok?','Hoş geldin Hasan. Müşteri yok, muhabbet var.']),null,{tut:1});const l=Object.keys(SOHBET),bit='Hadi kolay gelsin';
- for(let i=0,kal=l.slice();i<3;i++){const sec=[...kal,bit],k=await konus(said,'Said',i?pick(['Eee, başka?','Anlat anlat, vaktim var.','Sen ne diyorsun başka?']):'Sen aç konuyu, ben katılırım.',sec,{tut:1});if(sec[k]===bit)break;const a=SOHBET[sec[k]],q=a[(K.gun+sohbetNo++)%a.length];kal=kal.filter(x=>x!==sec[k]);const s=await sor(said,'Said',q[0],q.slice(1),{tut:1});if((B.sohbet=(B.sohbet||0)+1)<=4)puan(s[1],'muhabbet');said.keyif=1;await konus(said,'Said',s[2],null,{tut:1})}
- await konus(said,'Said',pick(['Hadi bereketli olsun. Kahve benden, unutma.','Kolay gelsin komşu. Müşteri görürsem sana yollarım.','Eyvallah Hasan. Ses et, buradayım.']));said.bak=bak0}finally{G.odak=null;G.saidle=0}}
+const saidYakin=()=>said&&!C&&!said.otur&&!(said.yol&&said.yol.length)&&G.kepenk>.9&&G.akar&&!G.tasi&&G.hedef?.n!==said&&Math.hypot(said.g.position.x-P.x,said.g.position.z-P.z)<2.4;
+async function saidSohbet(){if(G.saidle)return;G.saidle=1;try{const bak0=said.bak;said.bak=cam.position;G.odak=said;await konus(said,'Said',sirada('sselam',SAIDSELAM),null,{tut:1});const bit='Hadi kolay gelsin',kal=[];while(kal.length<3){const k=sirada('skonu',Object.keys(SOHBET));if(!kal.includes(k))kal.push(k)}
+ const anlat=async q=>{const s=await sor(said,'Said',q[0],q.slice(1),{tut:1});if((B.sohbet=(B.sohbet||0)+1)<=4)puan(s[1],'muhabbet');said.keyif=1;await konus(said,'Said',s[2],null,{tut:1})};
+ // önce o günkü durum, yoksa kendi derdi; ikisi de her seferinde değil
+ const du=SAIDDURUM.map((f,i)=>[i,f()]).filter(x=>x[1]&&!(B.sdurum||[]).includes(x[0]));if(du.length&&R()<.6){const x=pick(du);(B.sdurum=B.sdurum||[]).push(x[0]);await anlat(x[1])}else if(R()<.75)await anlat(sirada('slaf',SAIDLAF));
+ for(let i=0;i<2&&kal.length;i++){const sec=[...kal,bit],k=await konus(said,'Said',sirada(i?'sdevam':'ssor',i?SAIDDEVAM:SAIDSOR),sec,{tut:1});if(sec[k]===bit)break;kal.splice(k,1);await anlat(sirada('s:'+sec[k],SOHBET[sec[k]]))}
+ await konus(said,'Said',sirada('sveda',SAIDVEDA));said.bak=bak0}finally{G.odak=null;G.saidle=0}}
 async function cayMolasi(){await olunca(()=>!G.saidle);const gel=pick(['Hasan! Nescafe söyledim, gel içelim!','Hasan, müşteri yok bak. Nescafe geldi, soğumadan gel!','Komşu, ağacın altı serin. İki nescafe söyledim, biri senin!']);said.bak=null;await yuru(said,[[4.4,1.8],[3.95,2.2]]);said.g.position.set(3.45,0,2.72);said.otur=1;said.bak=V(1.95,0,2.85);masaB.forEach(b=>b.visible=true);ses.cay();alt('Said',gel,5);
  const ok=await git('Tabureye otur',V(1.95,0,2.85),1.25,'Said seni ağacın altına çağırıyor',{alt:'Nescafe söyledi, gel içelim diyor',sure:24,y:1.05});
  if(!ok){alt('Said','Neyse, seninkini de ben içtim.')}else{G.kilit=1;await kara(1,.4);P.x=1.95;P.z=2.85;G.otur=1;P.yaw=-PI/2;P.pitch=0;masaB[0].visible=false;kahB.visible=true;kahB.position.set(.13,-.2,-.36);const kb=bardak('kahve');masaB[1].visible=false;eline(said,kb);said.poz='bardak';ses.ezgi();
@@ -1006,11 +1009,11 @@ async function cayMolasi(){await olunca(()=>!G.saidle);const gel=pick(['Hasan! N
   for(const q of l){const s=await sor(said,'Said',q[0],q.slice(1),{tut:1});puan(s[1],'muhabbet');await konus(said,'Said',s[2],null,{tut:1})}
   G.odak=null;G.saat=Math.min(19.9,G.saat+.5);G.kilit=1;ic(kahB);await bekle(1.4);await kara(1,.5);kahB.visible=false;elden(said,kb);G.otur=0;P.x=1.3;P.z=2.2;P.yaw=.2;G.kilit=0;kara(0,.6)}
  masaB.forEach(b=>b.visible=false);saidYeri();gorev('Dükkanda iş bekle')}
-async function babaGel(){const n=ekle(KISI.baba,-9,1.75),b=K.bab=(K.bab||0)+1;n.taraf=22;n.vit=1.3;if(TF&&TF.bekle)setTimeout(()=>{if(TF&&!G.dia)tSes(pick(BABAGEL))},2600);await iceri(n,.4,-1.2);await git('Babanla konuş',null,2.6,'Baban geldi',{n,sure:18});G.odak=n;await konus(n,'Baba',pick(['Selamünaleyküm Haso.','Kolay gelsin Haso. Var mı iş?','Ne yaptın Haso, açtın mı erken?']),null,{tut:1});
- const t=[BABASOR[b%BABASOR.length],BABASOR[(b*3+2)%BABASOR.length]];if(b===1)t.splice(0,2,BABASOR[0],BABASOR[1]);if(t[0]===t[1])t.pop();
+async function babaGel(){const n=ekle(KISI.baba,-9,1.75),b=K.bab=(K.bab||0)+1;n.taraf=22;n.vit=1.3;if(TF&&TF.bekle)setTimeout(()=>{if(TF&&!G.dia)tSes(sirada('tbaba',BABAGEL))},2600);await iceri(n,.4,-1.2);await git('Babanla konuş',null,2.6,'Baban geldi',{n,sure:18});G.odak=n;await konus(n,'Baba',sirada('bselam',BABASELAM),null,{tut:1});
+ const t=b===1?[BABASOR[0],BABASOR[1]]:[sirada('bsor',BABASOR)];if(b>1&&R()<.6)t.push(sirada('bsor',BABASOR));
  for(const f of t){const q=f(),s=await sor(n,'Baba',q[0],q.slice(1),{tut:1});puan(s[1],'baba sözü');await konus(n,'Baba',s[2],null,{tut:1})}
- if(b===1||R()<.65){const s=await sor(n,'Baba',NASIHAT[(b*4)%NASIHAT.length],[['Tamam baba.',20,'Tamam deyip yapmıyorsun ama.'],['Biliyorum baba, biliyorum.',10,'Biliyorsan yap o zaman.']],{tut:1});puan(s[1],'baba nasihati');await konus(n,'Baba',s[2],null,{tut:1})}
- const c=shuffle(BABAC).slice(0,2),s=await sor(n,'Baba',BABA[b%BABA.length],c,{tut:1});puan(s[1],'hayır duası');await konus(n,'Baba',s[2]);n.vit=1.35;disari(n);B.babaGit=1;alt('Hasan','Babam namaza gitti.');await bekle(.8);gorev('Dükkanda iş bekle')}
+ if(b===1||R()<.8){const nas=b===1||R()<.55,q=nas?[sirada('bnas',NASIHAT),...sirada('bcev',BABACEV)]:sirada('blaf',BABALAF),s=await sor(n,'Baba',q[0],q.slice(1),{tut:1});puan(s[1],nas?'baba nasihati':'baba sözü');await konus(n,'Baba',s[2],null,{tut:1})}
+ const c=[sirada('bc',BABAC),sirada('bc',BABAC)].filter((x,i,a)=>a.indexOf(x)===i),s=await sor(n,'Baba',sirada('bgit',BABA),c,{tut:1});puan(s[1],'hayır duası');await konus(n,'Baba',s[2]);n.vit=1.35;disari(n);B.babaGit=1;alt('Hasan','Babam namaza gitti.');await bekle(.8);gorev('Dükkanda iş bekle')}
 const ARK={
  async laz(n){const v=(K.ziyaret.laz=(K.ziyaret.laz||0)+1)%2;const i=await konus(n,'Laz',v?'Agas kolays gelsins! Rulolars dağılmışs, düzelteyims mis?':'Aga yardımss ister misinsss? Desteğes ihtiyacıns var mıs?',['Ruloları düzeltelim, eyvallah','Gel önce bir çay iç ₺40','Sağ ol, bugün hallettim'],{tut:1});
   if(i===0){puan(35,'imece');G.sabirB=25;await konus(n,'Laz','Tamams aga! Ens arkadakis ikiyüzlüğüs bens alırıms, sens belinis yormas.');await bekle(.4);alt('Laz','Bittis! Müşteris gelinces rahats edersins.')}else if(i===1){harca('Çay',40);ic(cayB).then(()=>birak(cayB));puan(35,'hoş sohbet');G.sabirB=12;await konus(n,'Laz','Oyss, çays dediğins bizims oradans gelirs zatens! Ellerines sağlıks.')}else{puan(15,'selam verdi');await konus(n,'Laz','Tamams aga. İhtiyaçs olursas bağırs, üçs dükkans ötedeyims.')}}
@@ -1057,8 +1060,161 @@ const MGEL=['Z|Müşteri geliyor lan, toparlanın.','O|Çekil Müco, kadın geç
  BABAGEL=['Z|Selamünaleyküm Bedri amca.','O|Bedri amca geliyor, küfretmeyin lan.','M|Bedri amca hoş geldin. Bir şey yapmıyoruz, öyle duruyoruz.'];
 const PSGIT=[['M|Biz PlayStation\'a kaçıyoruz Hasan.','O|Müco\'yu dövüp döneriz.'],['O|Hasan biz PS\'ye gidiyoruz, gelen olursa yolla.','Z|Kaybeden ödüyor, Müco cüzdanı aldın mı?'],['Z|Sıkıldık, iki el maç atıp geliriz belki.','M|Gelmeyiz lan, yalan söyleme adama.']],
  AKSAM=[['O|Akşam olmuş be ya, ne çabuk geçti.','Z|Bütün gün durduk amk, bir bok yapmadık.','M|Hadi Hasan, yarın yine buradayız.'],['Z|Kapatıyor musun? İyi, biz de kalkalım.','O|Kepenge yardım edeyim mi? Yok mu, iyi, edecektim valla.','M|Hadi eyvallah.'],['M|Belim tutuldu ayakta.','O|Oturaydın oğlum.','Z|Hadi iyi akşamlar Hasan, Bedri amcaya selam.']];
-const TAYFAC=[['O','Hasaaan! Çık lan dışarı, biz geldik be ya!'],['M','Hasan! Bir gel iki dakika.'],['Z','Çıksana lan, ne yapıyorsun içeride?']],TKIM={O:['onur','Onur'],M:['muco','Müco'],Z:['oguz','Ozi']};
+const TKIM={O:['onur','Onur'],M:['muco','Müco'],Z:['oguz','Ozi']};
 const TYER={O:[-.72,3.45],M:[.08,3.95],Z:[.82,3.4]},TBEK={O:[-1.75,3.05],M:[-1.15,3.8],Z:[-.45,3.1]};
+// ----- Muhabbet destesi: bir havuzdaki laflar karıştırılır, hepsi bitmeden aynısı gelmez. Kayda geçer, ertesi gün de tekrar etmez. -----
+function sirada(ad,a){const d=K.deste=K.deste||{},s=K.sonLaf=K.sonLaf||{};let l=(d[ad]||[]).filter(i=>i<a.length);if(!l.length){l=shuffle(a.map((_,i)=>i));if(l.length>1&&l[l.length-1]===s[ad])l.unshift(l.pop())}const i=l.pop();d[ad]=l;s[ad]=i;return a[i]}
+// ----- Said -----
+const SAIDSELAM=[`Ooo Hasan, gel gel.`,`Buyur komşu.`,`Hoş geldin Hasan. Boştum ben de.`,`Hasan! Tam sana gelecektim.`,`Gel gel, kapıda durma.`,`Naber komşu, sıkıldın mı?`,`Hah, geldi benim adam.`,`Hasan, iyi ki geldin, uyuyacaktım ayakta.`,`N'aptın Hasan?`],
+ SAIDSOR=[`Sen anlat, ne var?`,`Eee, sende ne var ne yok?`,`Senden naber asıl?`,`Neyse, sen ne diyecektin?`,`Hadi sen aç bir şey.`],SAIDDEVAM=[`Eee, başka?`,`Başka ne var?`,`Vaktim var, anlat.`,`Başka başka?`,`Dur gitme, daha yeni geldin.`,`Bir de ne diyecektim ben ya... neyse sen söyle.`],
+ SAIDVEDA=[`Hadi bereketli olsun.`,`Kolay gelsin komşu. Müşteri görürsem yollarım.`,`Eyvallah Hasan, buradayım ben.`,`Hadi görüşürüz, akşam uğra.`,`Tamam komşu, ben de şu kutuları açayım.`,`Selam söyle Bedri amcaya.`,`Hadi git, dükkan boş kalmasın.`];
+// Said'in kendi açtığı konular
+const SAIDLAF=[
+ [`Sabah bir kadın geldi, kocasına ayakkabı alacak. Numarasını bilmiyor. "Senin kadar bir adam" dedi.`,[`Kaç verdin?`,15,`Kendi ayağımı ölçtüm. Yarın geri gelir, görürsün.`],[`Bize de "salon normal salon" diyorlar.`,20,`Normal salon ne ya? Hepsi aynı bunların.`]],
+ [`Dükkanın anahtarını evde unutmuşum, kırk dakika kaldırımda oturdum.`,[`Arasaydın, bizde otururdun.`,20,`Aradım, açmadın. Kepenk gürültüsünden duymadın herhalde.`],[`Yedeğini bana bırak bari.`,20,`Bırakayım valla. Bu üçüncü oldu bu ay.`]],
+ [`Kargocu üç gündür "adreste yoktunuz" yazıyor. Kapıda oturuyorum ben ya.`,[`Bana da aynısını yaptı.`,15,`Bir yakalarsam konuşacağım. Yakalayamıyorum ama, adam gelmiyor ki.`],[`Telefonunu iste, direkt ara.`,15,`İstedim. Açmıyor. Onu da "yoktunuz" diye yazmıştır.`]],
+ [`Bizim oğlan ödev getirmiş, yüzde hesabı. Yapamadım Hasan. Ben her gün indirim yapıyorum!`,[`Sen zaten kafadan atıyorsun.`,20,`Atıyorum tabii. Yüzde otuz dediğim bazen yüzde yirmi iki çıkıyor.`],[`Hesap makinesi ver geç.`,10,`Öğretmen yasaklamış. Bana mı yasakladı ona mı, anlamadım.`]],
+ [`Gece klimayı açık unutmuşum. Bu ay faturaya bakmayacağım, direkt ödeyeceğim.`,[`Otomatiğe bağla kurtul.`,15,`Bağlıydı, para olmayınca o da kurtaramadı.`],[`Ben sırf lambaları led yaptım.`,15,`Fark etti mi? Bizim floresan jeneratör gibi yakıyor.`]],
+ [`Bir çocuk geldi, bütün ayakkabıları denedi, sonunda bağcık aldı.`,[`Bağcık da satıştır.`,15,`Doğru. Siftah bağcıkla oldu bugün, gülme.`],[`Bizde de halı bakıp paspas alıyorlar.`,20,`Sonra "çok pahalısınız" diyor bir de, değil mi?`]],
+ [`Hasan şu bel ağrısına ne iyi gelir? Kutu indirirken bir şey koptu sanki.`,[`Sıcak tut, ağır kaldırma.`,15,`Ağır kaldırmayınca dükkanı kim açacak?`],[`Babamın merhemi var, getireyim.`,20,`Kokuyor mu o? Neyse getir, müşteri zaten yok.`]],
+ [`Dün kayınvalide geldi, "bu dükkan daha burada mı" dedi.`,[`Ne dedin?`,15,`"Buradayız anne" dedim. Çay koydum. Ne diyeceksin?`],[`Benimki de "halı mı kaldı" diyor.`,15,`Sonra da bayramda "bize bir yolluk ayarla" der.`]],
+ [`Vitrindeki mankenin kafası düşmüş gece. Sabah açtım, ödüm koptu.`,[`Benim de var öyle, rulo devrilmişti.`,15,`Karanlıkta insan gibi duruyor değil mi? Bir an konuştum valla.`],[`Bant at geç.`,10,`Attım. Boynu sargılı şimdi, kaza yapmış gibi.`]],
+ [`Eski bir müşteri geldi, on yıl önce ayakkabı almış. "Hâlâ giyiyorum" dedi.`,[`Güzel reklam işte.`,15,`Güzel de Hasan, bir daha almıyor ki adam!`],[`Halıda daha beter, yirmi yıl gidiyor.`,20,`Biz fazla sağlam mal satıyoruz galiba, hatamız bu.`]],
+ [`Diyete başladım. Sabah iki yumurta, öğlen salata.`,[`Kaç gün oldu?`,15,`Bugün başladım. Öğlen olmadı daha.`],[`Dün lahmacun yedin, gördüm.`,20,`O dündü. Sen niye camdan bakıyorsun millete?`]],
+ [`Şu karşıya kim taşınıyor duydun mu? Boş dükkana usta girip çıkıyor.`,[`Telefoncu diyorlar.`,15,`Bir telefoncu daha mı? Millet telefonu yiyor herhalde.`],[`Halıcı olmasın da.`,20,`Ayakkabıcı da olmasın. Dönerci olsun, ikimize de yarar.`]],
+ [`Dün akşam elektrikler gitti ya, karanlıkta adama ayakkabı giydirdim. Tekini ters giymiş, öyle gitmiş.`,[`Geri geldi mi?`,15,`Geldi. "Rahatmış ama" dedi, sadece düzelttim.`],[`Bizde de renk şaştı, gri diye bej gösterdim.`,20,`Aldı mı? Almıştır, karanlıkta her şey güzel.`]],
+ [`Hasan sana bir şey soracağım ama gülme. Peruk yakışır mı bana?`,[`Yakışmaz abi, böyle iyisin.`,20,`Hanım da öyle dedi. Tamam, konu kapandı.`],[`Yazın terletir o.`,15,`Doğru ya, onu düşünmedim. Rüzgar da var bir de.`]],
+ [`Bugün hiç satmadım biliyor musun. Ama hiç. Kapıyı bile kimse açmadı.`,[`Akşama kadar çok var daha.`,15,`Öyle diyorsun da, saat ilerliyor be Hasan.`],[`Gel bir çay iç, açılırsın.`,20,`Sonra geleyim. Belki ben çıkınca biri gelir.`]]
+];
+const YENISOHBET={
+ 'İşler nasıl gidiyor?':[
+  [`Hafta içi ölü. Cumartesi biraz kıpırdıyor.`,[`Bizde de cumartesi iyi.`,15,`Cumartesileri çoğaltmak lazım.`],[`Okullar açılınca toplarsın.`,15,`Hep öyle diyorum. "Okullar açılsın, bayram gelsin..." Ömür geçti.`]],
+  [`İade geldi bugün. Ayakkabıyı bir ay giymiş, "küçük geldi" diyor.`,[`Aldın mı geri?`,15,`Almadım da yarım saat dinledim.`],[`Bana da halıyı yıkayıp getirdiler.`,20,`Yok artık! Kuru muydu bari?`]],
+  [`Kira zammı geldi mi sana?`,[`Geldi, konuşmadım daha.`,15,`Konuşma. Belki unutur adam.`],[`Ne istedi senden?`,15,`Söylemeyeyim, moralin bozulmasın.`]]],
+ 'Bu eşofman yeni mi?':[
+  [`Yeni değil ya, yıkadım. Fark ediyor demek ki.`,[`Lacivert yakışıyor sana.`,15,`Leke de göstermiyor. Asıl sebep o.`],[`Kaç tane var bundan?`,15,`Dört. Aynısından dört. Hanım değiştirmediğimi sanıyor.`]]],
+ 'Maçı izledin mi?':[
+  [`Yarısını. İkinci yarı uyumuşum koltukta.`,[`Bir şey kaçırmadın.`,15,`Hanım da öyle dedi, üstüme battaniye atmış.`],[`Asıl ikinci yarı güzeldi.`,15,`Hep öyle oluyor ya. Uyanık kaldığım maç sıfır sıfır bitiyor.`]],
+  [`Konuşmayalım Hasan. Lütfen.`,[`Tamam, konuşmuyorum.`,15,`...Ama o topu nasıl kaçırırsın ya? Boş kale!`],[`Hakem yaktı bizi.`,15,`Hakem de yaktı, bizimkiler de odun taşıdı.`]]],
+ 'Ne var ne yok komşu?':[
+  [`İyilik. Sabah börek aldım, bir dilim var, yer misin?`,[`Kıymalıysa yerim.`,15,`Peynirli. Al al, yersin.`],[`Yedim, sağ ol.`,10,`Tamam o zaman bana kaldı. İyi oldu.`]],
+  [`Aynı. Dizi başladı, onu izliyoruz akşamları.`,[`Hangisi?`,15,`Adını bilmiyorum. Bir adam var, hep camdan bakıyor.`],[`Ben başlayamıyorum hiçbirine.`,15,`Başlama. İki buçuk saat sürüyor, yarısı reklam.`]]],
+ 'Evdekiler nasıl?':[
+  [`İyiler çok şükür. Küçük olan ateşlendi, dün gece uyumadık.`,[`Geçmiş olsun, bir şey lazım mı?`,20,`Sağ ol komşu, düştü ateşi. Benimki çıktı şimdi.`],[`Git evine, dükkana ben bakarım.`,25,`Akşamı bulayım, giderim. Allah razı olsun.`]],
+  [`Hanım salona yeni halı istiyor. Sana gelecek, haberin olsun.`,[`Gelsin, güzel bir fiyat yaparız.`,20,`Fiyatı bana söyle ona söyleme. Pahalı dersen vazgeçer belki.`],[`Ne renk istiyor?`,15,`Bu hafta bej. Geçen hafta griydi.`]],
+  [`Büyük oğlan "futbolcu olacağım" diyor.`,[`İyi mi bari?`,15,`Bana çekmiş. Yani hayır.`],[`Okusun da sonra oynasın.`,15,`Söylüyorum. "Sen okudun da ne oldu" diyor, cevap bulamadım.`]]],
+ 'Şu komşular ne yapıyor?':[
+  [`Berber zam yapmış. Beni ilgilendirmiyor ama üzüldüm.`,[`Sakala da zam var.`,20,`Ha? Ona mı? Dur bir gidip konuşayım.`],[`Sana yarım fiyat alsın.`,15,`Teklif ettim. "Abi sende iş çok, kafa geniş" dedi.`]],
+  [`Avukatla dişçi asansör yüzünden küsmüş.`,[`Neden küsmüşler?`,15,`Biri kapıyı tutmamış. Yirmi yıllık okumuşlar, düşün.`],[`Barıştıralım, bir çay söyleyelim.`,20,`Söyleyelim de aynı asansörle inmezler ki.`]],
+  [`Kuruyemişçi bana hep bayat leblebi veriyor.`,[`Yüzüne söyle.`,15,`Söyleyemiyorum. Ayakkabıyı hep benden alıyor.`],[`Bana taze veriyor.`,20,`Ha, demek mesele bende. Gideceğim ben ona.`]]],
+ 'Akşam ne yapıyorsun?':[
+  [`Eve gidip ayaklarımı uzatacağım. Plan bu.`,[`En güzel plan o.`,15,`Değil mi? Gençken ayıplardık bunu.`],[`Gel iki el tavla atalım.`,20,`Geçen sefer zar tuttun. Gelirim de gözüm üstünde.`]],
+  [`Hanımın kardeşi geliyor. Dükkanı geç kapatacağım.`,[`Bana gel, burada otururuz.`,20,`Çok iyi olur. "Hasan'ın işi vardı" derim.`],[`Adam o kadar kötü mü?`,15,`Kötü değil. Dört saat arabasını anlatıyor.`]],
+  [`Pazara uğrayacağım, domates bitmiş.`,[`Akşam pazarı ucuz olur.`,15,`Ucuz da ezik oluyor. Zaten menemen olacak, fark etmez.`],[`Bana da al bir kilo.`,15,`Alırım. Parasını şimdi ver, akşama unutuyorsun sen.`]]],
+ 'Bana bir ayakkabı lazım':[
+  [`Kaç numara? Dur söyleme, bileyim. Kırk iki.`,[`Kırk üç.`,15,`Kalıba göre değişir. Ben bilmişim sayılır.`],[`Bildin!`,20,`Yirmi yıl oldu Hasan. Adamın yüzünü unuturum, ayağını unutmam.`]],
+  [`Halı taşırken giyeceksen şu kalın tabanlıdan vereyim.`,[`Fiyatı ne?`,15,`Sana maliyetine. Yok, gerçekten maliyetine, gülme.`],[`Kaymasın da.`,15,`Kaymaz. Kayarsan da ayakkabıdan değildir, yaştandır.`]],
+  [`Elimde bir çift var, tam senlik. Bir yıldır satamıyorum.`,[`Niye satamıyorsun?`,20,`Turuncu. Ama halının üstünde güzel durur.`],[`Onur alsın onu.`,20,`Kırk altı yok onda. Onur'a kayık lazım.`]]]
+};
+Object.keys(YENISOHBET).forEach(k=>SOHBET[k]=[...(SOHBET[k]||[]),...YENISOHBET[k]]);
+// o günkü duruma göre Said'in lafı
+const SAIDDURUM=[
+ ()=>TF&&[`Seninkiler yine kapıda. Kira kessen dükkanı döndürürsün.`,[`Zararları yok abi.`,15,`Yok yok, seviyorum ben de. Müco benden iki aydır ayakkabı istiyor sadece.`],[`Yanlarına git, bir çay iç.`,15,`Gittim sabah. Beş dakikada kel, dazlak, ampul oldum, geri döndüm.`]],
+ ()=>B.babaGit&&[`Bedri amcayı gördüm, camiye gidiyordu. Bana "iş var mı" dedi, daha ağzımı açmadan gitti.`,[`Bana da öyle yapıyor.`,15,`Cevabı yüzümden okuyor adam.`],[`Vakit kaçıyordur.`,10,`Dizleri ağrıyor diyor, benden hızlı yürüyor.`]],
+ ()=>B.satis>1&&[`Bugün senin kapı hiç durmadı Hasan. Sayıyorum buradan.`,[`Çok şükür, fena değil.`,15,`Maşallah. Bir ikisini bana da yönlendir.`],[`Sana da gelir abi.`,15,`Gelir de seninkiler halıyı sırtlayıp gidiyor, bana bakmıyorlar.`]],
+ ()=>!B.satis&&G.saat>13&&[`Sende de ses yok bugün.`,[`Yok, bekliyoruz.`,15,`Birlikte bekleyelim. İki kişi bekleyince çabuk geçiyor.`],[`Akşama doğru açılır.`,10,`Hep akşama doğru açılıyor. Akşam da kapatıyoruz.`]],
+ ()=>K.teslim.length&&[`Arabaya halı yükleyecek misin? Haber ver, bir ucundan tutayım.`,[`Olur abi, seslenirim.`,20,`Seslen ama belim var, hafif ucundan tutarım.`],[`Hallederim ben, sağ ol.`,10,`Sonra "Said yardım etmedi" deme ama.`]]
+];
+// ----- Baba -----
+const BABASELAM=[`Selamünaleyküm Haso.`,`Kolay gelsin Haso. Var mı iş?`,`Ne yaptın Haso, açtın mı erken?`,`Haso. Buradan geçiyordum.`,`Selamünaleyküm. Bir su ver hele.`,`Hayırlı işler. Oh, içerisi serinmiş.`,`Haso, kapının önünü süpürmemişsin.`,`Ne var ne yok Haso?`,`Geldim ben. Otobüs geç geldi yine.`];
+BABA.push(`Ben kalkayım, vakit yaklaştı.`,`Hadi ben camiye. Oradan pazara uğrarım.`,`Abdestim var, gideyim de kaçırmayayım.`,`Haso ben namaza geçiyorum. Birine bir şey diyecek misin camide?`,`Tamam ben gidiyorum. Kapıyı açık bırakma, toz giriyor.`,`Ezana az kaldı. Hadi kolay gelsin.`);
+BABAC.push([`Dönüşte uğrar mısın?`,12,`Bakalım, yorulmazsam.`],[`Seni arabayla bırakayım mı?`,20,`İki adım yer Haso. Mazota yazık.`],[`Hocaya selam söyle.`,12,`Söylerim. O da seni soruyor zaten, "görünmüyor" diyor.`],[`Hava serin, montu ilikle.`,15,`Sen dükkana bak, ben ilikliyim.`],[`Param var, lazım mı sana?`,20,`Bana para lazım değil. Sen mazot al.`],[`Cumaya beraber gidelim.`,20,`Olur. Erken gel ama, arkada kalıyoruz sonra.`],[`Akşam yemekte ne var?`,12,`Kuru fasulye. Annen akşamdan ıslattı.`],[`Telefonun açık olsun baba.`,12,`Açık açık. Sesi kapalıymış, geçen öyle dediler.`]);
+BABASOR.push(
+ ()=>[`Haso, elektrik faturası geldi mi?`,[`Geldi, ödedim.`,18,`Kağıdı at bir yere koyma, dosyaya koy.`],[`Gelmedi daha.`,12,`Gelmediyse bir sor, sonra kesiyorlar.`]],
+ ()=>[`Şu öndeki ruloyu niye oraya koydun?`,[`Müşteri görsün diye.`,15,`Ayağı takılır birinin. Biraz içeri al.`],[`Yer yoktu baba.`,12,`Yer var. Arkayı toplasan yer var.`]],
+ ()=>[`Arabanın muayenesi ne zaman?`,[`Üç ay var.`,18,`Üç ay dediğin çabuk geçer. Lastiklere de baktır.`],[`Bakmam lazım.`,10,`Ruhsatta yazıyor işte Haso. Bak bir.`]],
+ ()=>[`Dün akşam kaçta kapattın?`,[`Sekizde.`,15,`İyi. Annen dokuza kadar bekledi ama.`],[`Biraz erken çıktım.`,12,`Erken kapatma. Tam o saatte biri gelir.`]],
+ ()=>[`Rafet Bey halısını aldı mı?`,[`Hangi Rafet Bey?`,12,`Uzun boylu olan. Neyse, sen tanımazsın.`],[`Aldı baba, geçen hafta.`,15,`Memnun mu? Bir ara sor, eski müşteri o.`]],
+ ()=>[`Bu halı kaça gidiyor şimdi?`,[`Metresi yedi yüz elli civarı.`,15,`Yedi yüz elli... Ben bütün dükkanı o paraya doldurmuştum.`],[`Müşterisine göre baba.`,10,`Müşterisine göre olmaz Haso. Fiyat fiyattır.`]],
+ ()=>[`Kart makinesi çalışıyor mu? Geçen çekmiyordu.`,[`Çalışıyor, yeniledim.`,18,`İyi. Eskiden defter vardı, hiç bozulmazdı.`],[`Bazen takılıyor.`,10,`Adamı arasana. Müşteri beklemez.`]],
+ ()=>[`Öğlen ne yedin?`,[`Bir tost yedim.`,15,`Tostla olmaz. Buzdolabında peynir, biber vardı.`],[`Daha yemedim.`,12,`Saat kaç oldu Haso. Ye bir şey.`]],
+ ()=>[`Said ne yapıyor, işi var mı?`,[`Onda da durgun.`,15,`Hayırlısı. İyi çocuktur, bir eşofmanı çıkarsa.`],[`İyi baba, selamı var.`,15,`Aleykümselam. Kapıda gördüm, el salladı.`]],
+ ()=>[`Haso bu telefondan şu yazıyı büyütsene, göremiyorum.`,[`Ver bakayım. Oldu.`,20,`Hah. Oldu işte. Ne yaptın, bir daha göster.`],[`Geçen büyütmüştüm ya.`,15,`Küçüldü yine. Ben bir şeye basmadım.`]],
+ ()=>[`Overlokçu Sabri zam yaptı mı?`,[`Yapmadı daha.`,15,`Sen de sorma o zaman, aklına gelir.`],[`Biraz yaptı.`,12,`Yapar. Onun da ipi pahalı.`]],
+ ()=>[`Camı sen mi sildin?`,[`Sabah sildim.`,18,`Köşeleri kalmış. Gazeteyle sil, daha iyi oluyor.`],[`Yok, bugün silmedim.`,10,`Sil. Vitrin kirliyse içeri girmiyorlar.`]],
+ ()=>[`Haso sen kilo mu verdin?`,[`Yok baba, aynıyım.`,12,`Vermişsin. Annene deme, tencereyi büyütür.`],[`Halı taşımaktan herhalde.`,15,`Dikkat et. İki kişi kaldırın.`]],
+ ()=>[`Köydeki tarla için aradılar, ne diyelim?`,[`Sen bilirsin baba.`,15,`Ben satmam da bir sorayım dedim.`],[`Dursun, satmayalım.`,20,`Ben de öyle düşünüyorum. Dursun.`]],
+ ()=>[`Vergi yattı mı?`,[`Yattı, muhasebeci halletti.`,18,`Makbuzunu gördün mü? Görmeden yattı deme.`],[`Bu hafta yatacak.`,12,`Unutma. Geçen sene cezası daha çok tuttu.`]],
+ ()=>B.gelen>2?[`Bugün gelen giden varmış, Said söyledi.`,[`Var baba, iyi gidiyor.`,18,`İyi. Yorulduysan ben biraz durayım.`],[`Gelen var da alan az.`,12,`Baksınlar. Bakan yarın gelir alır.`]]:[`Bugün çarşı boş gibi.`,[`Sabah biraz vardı.`,12,`Yolda gördüm, herkes karşıdan geçiyor.`],[`Hava sıcak baba.`,12,`Akşama çıkarlar.`]]);
+const BABACEV=[[[`Tamam baba.`,20,`Tamam deyip yapmıyorsun ama.`],[`Biliyorum baba.`,10,`Biliyorsan yap o zaman.`]],[[`Doğru diyorsun.`,20,`Doğru tabii. Neyse.`],[`Aklımda baba.`,15,`Aklında tutma, yaz bir kenara.`]],[[`Öyle yapıyorum zaten.`,15,`Görmüyoruz ama.`],[`Bakarım baba.`,10,`Bakarım deme, bak.`]],[[`Haklısın baba.`,20,`Haklıyım da dinleyen yok.`],[`Zaman değişti baba.`,12,`Değişti. İnsan aynı ama.`]]];
+NASIHAT.push(`Müşteri ayaktayken sen oturma. Bir de telefona bakma.`,`Sözünü verdiğin gün götür halıyı. Geç kalacaksan ara, kızmazlar.`,`Borcun varsa küçükten başla öde. Kafan rahat eder.`,`Akşam eve işi götürme Haso. Götürüyorsun, yüzünden belli.`,`Ucuz mal alıp pahalı satma. Bir kere satarsın, o kadar.`,`Herkese usta deme. Adamın işine bak, ondan sonra de.`,`Arabayı yüklerken ağırı alta koy. Kaç kere dedim.`,`Kızgınken telefon açma kimseye. Bir çay iç, sonra ara.`,`Sabah erken aç. Kimse gelmese de aç.`);
+// nasihat yerine anlattıkları
+const BABALAF=[
+ [`Geçen camide biri "Bedri abi, senden halı almıştım, seksen dokuzda" dedi. Hâlâ duruyormuş.`,[`Fotoğrafını atsa ya.`,15,`Atmış. Açamadım, sen bir bakarsın.`],[`O zamanın malı başkaydı.`,18,`Mal aynı. Biz sağlam bağlardık.`]],
+ [`İlk açtığımızda bu kapı ahşaptı. Kışın kapanmazdı, önüne rulo dayardık.`,[`Kardeşimle üstünde uyurduk.`,20,`Uyurdunuz ya. Müşteri gelirdi, kaldırmaya kıyamazdım.`],[`Üşür müydünüz?`,15,`Soba vardı. Çay hep üstünde dururdu.`]],
+ [`Doktora gittim, "yürü" dedi. Yürüyorum ya zaten, sana geliyorum.`,[`Tansiyon nasıl?`,18,`İyi dedi. Tuzu kes dedi. Annen kesti, hiçbir şeyin tadı yok.`],[`İlacını aldın mı?`,18,`Aldım. Sabahkini aldım mı bilmiyorum ama.`]],
+ [`Torunun olsa getirirdim dükkana, ruloların arasında oynardı.`,[`Olur inşallah baba.`,15,`İnşallah. Acele et demiyorum, söylüyorum sadece.`],[`Yine başladın baba.`,15,`Bir şey demedim ki. Konuşuyoruz.`]],
+ [`Bizim Hüseyin dükkanı kapatmış, duydun mu? Kırk yıllık adam.`,[`Neden kapatmış?`,15,`Oğlan istememiş. "Ben oturamam orada" demiş.`],[`Üzüldüm.`,18,`Ben de. Sen burada duruyorsun ya, o bana yeter.`]],
+ [`Dün bir halı gördüm televizyonda, makineyle beş dakikada dokuyor.`,[`Bizimkiler de öyle artık baba.`,15,`Biliyorum da insanın içi bir tuhaf oluyor.`],[`Sağlam oluyor mu bari?`,12,`Sağlam diyorlar. Göreceğiz, on yıl sonra konuşuruz.`]],
+ [`Otobüste genç bir çocuk yer verdi. O kadar mı yaşlı görünüyorum?`,[`Saygıdan baba.`,15,`Oturdum valla. Dizim ağrıyordu.`],[`Montu değiştir, genç gösterir.`,20,`Bu montun nesi var? Daha yeni, altı senelik.`]],
+ [`Annen dizi izliyor, ben anlamıyorum. Herkes birbirine bağırıyor.`,[`Haberleri mi açtın sen?`,20,`Haberleri açtım, orada da bağırıyorlar.`],[`Radyo al sana.`,15,`Eskisi duruyor. Pili bitmiş, getir bir tane.`]]
+];
+// ----- Tayfa -----
+TAYFA.push(
+ [`M|Beyler iş buldum.`,`O|Hadi lan. Ne işi?`,`M|Gece bekçisi. Bir depoda.`,`Z|Sen gece bekçisi? Sen gündüz ayakta uyuyorsun.`,`M|İşte tam bana göre, kimse yok, uyurum.`,`O|Skandalsın aga. Adam uyumak için maaş alacak.`,[[`Ne zaman başlıyorsun?`,20,`M|Başlamıştım. Dün attılar.`,`Z|Niye?`,`M|...Uyumuşum.`],[`Hayırlı olsun lan.`,20,`M|Eyvallah Hasan. Bir sen adam gibi konuştun.`,`O|Bir ay dayansın, takım elbise alacağım ona.`]],`Z|İki gün verirdim ben, bir günde bitirmiş amk.`],
+ [`O|Benim oda arkadaşı bulmam lazım, kira uçtu.`,`Z|Müco'yu al.`,`O|Müco'yla kalırsam ya ben ölürüm ya o.`,`M|Ben temiz adamım lan.`,`Z|Senin çoraplar kendi kendine yürüyor oğlum.`,`M|Bir kere oldu amına koyayım, spordan gelmiştim.`,`O|Sen spora ne zaman gittin?`,[[`Yazıhanede yatabilirsin bir gece.`,25,`O|Ciddi misin? Halıların üstünde?`,`Z|O kalkınca halı düzleşir, ucuza satarsın.`],[`Ailenin yanına dön.`,20,`O|Annem her sabah yedide süpürge açıyor be ya.`,`M|Haklı kadın, seni uyandırmaya çalışıyor.`]],`O|Neyse, ay sonuna kadar bir bok bulurum.`],
+ [`Z|Telefonu tuvalete düşürdüm.`,`M|Hahaha! Ne zaman?`,`Z|Yarım saat önce. Pirinçte şu an.`,`O|Pişir bari, boşa gitmesin.`,`Z|Gülme lan, taksiti bitmedi daha.`,`M|Elini soktun mu?`,`Z|Ne yapsaydım, el mi sallasaydım?`,`O|O elle bana sigara verdin sen! Skandalsın aga, siktir git yıkan.`,[[`Pirinç işe yaramaz, ustaya götür.`,20,`Z|Usta kokudan almaz lan.`,`M|Söyleme işte, "suya düştü" de.`],[`İçeride lavabo var, geç yıka ellerini.`,25,`Z|Yıkadım oğlum üç kere.`,`O|Dört yap, hatırım için.`]],`Z|Kimse aradı mı beni? Neyse, siz nereden bileceksiniz amk.`],
+ [`M|Dün gece kedi eve girmiş, çıkaramadım.`,`O|Kimin kedisi?`,`M|Bilmiyorum. Yatağa yattı, ben kanepede yattım.`,`Z|Kendi evinden kovuldun yani, kediye.`,`M|Bakıyor öyle, bir şey diyemedim.`,`O|Skandalsın aga. Kedi haklı ama.`,[[`Mama al, artık senin o.`,20,`M|Aldım. Benden pahalı yiyor şerefsiz.`,`Z|Adını ne koydun?`,`M|Müdür.`],[`Kapıyı aç, gider o.`,20,`M|Açtım. Arkadaşı geldi.`,`O|Hahaha! İki kedi oldu lan, bitti ev.`]],`O|Akşam sendeyiz, Müdür Bey'le tanışalım.`],
+ [`O|Lan bana ceza gelmiş, yüz on üçle gitmişim.`,`Z|Senin araban yok ki.`,`O|Babamın arabası. Fotoğrafta ben çıkmışım.`,`M|Tanıdılar mı?`,`O|Tanımazlar mı, camı kaplamışım amk.`,`Z|Baban ne dedi?`,`O|Bir şey demedi. Baktı sadece. Keşke dövseydi be ya.`,[[`Erken öde, indirimli oluyor.`,20,`O|Param olsa zaten arabam olur.`,`M|Mantıklı konuştu piç.`],[`Nereye yetişiyordun?`,20,`O|Çiğ köfteciye. Kapanıyordu.`,`Z|Yetiştin mi?`,`O|Kapanmıştı.`]],`M|Yüz on üç basıp aç kalmak. Skandalı bu sefer ben diyeyim: skandalsın aga.`],
+ [`Z|Annem bana kız bulmuş.`,`M|Oha. Fotoğrafı var mı?`,`Z|Var. Güzel kız. Eczacı.`,`O|Eczacı kız seni ne yapsın lan?`,`Z|Bana sorma, ben de anlamadım.`,`M|Annen ne demiş senin için?`,`Z|"Çok sakin çocuk" demiş.`,`O|İşsizsin diyememiş, sakin demiş.`,[[`Git tanış, ne kaybedersin?`,20,`Z|Gideceğim pazar. Bu gömlekle olur mu?`,`M|Olmaz, oduncu geldi sanır.`],[`Burnunu görünce kaçmasın.`,25,`Z|Hasan senden beklemezdim amk.`,`O|Hahaha! Yan durma da, düz bak kıza.`]],`Z|Kimse gelmiyor oraya. Duydunuz mu? Kimse.`],
+ [`M|Bankadan aradılar, "kredi kartı ister misiniz" dedi.`,`Z|Ne dedin?`,`M|"İsterim" dedim. Kadın sustu.`,`O|Niye?`,`M|Baktı baktı, "size uygun değilmiş" dedi. Lan sen aradın beni!`,`O|Hahaha! Kendi aradığı adamı reddetti, skandal.`,[[`Kart alma zaten, batarsın.`,20,`M|Batık adam batmaz Hasan.`,`Z|Dalgıç oldu bu.`],[`Gururuna dokundu mu?`,20,`M|Dokundu valla. İki saat konuşmadım kimseyle.`,`O|Fark etmedik biz.`]],`M|Bir daha arasınlar, ben de onları reddedeceğim amına koyayım.`],
+ [`O|Dün halı sahada ne oldu anlatayım mı?`,`Z|Anlatma.`,`O|Müco kendi kalesine attı.`,`M|Rüzgar vardı!`,`Z|Kapalı saha lan orası.`,`M|Klima vardı o zaman, ne bileyim.`,`O|Bir de sevindi. Koştu, kolları açtı.`,`M|Hangi kale olduğunu karıştırdım, devre arası değişmiştik.`,[[`Kaç kaç bitti?`,20,`Z|On bir dört.`,`O|Dördün biri de Müco'nun, onu düşünce üç.`],[`Müco'yu hakem yapın.`,25,`M|Olur. İlk kart Onur'a.`,`O|Siktir git, düdüğü de yersin sen.`]],`Z|Haftaya yine oynuyoruz, on kişiyiz, dokuz kişi arıyoruz.`],
+ [`Z|Lan size bir şey soracağım. Astronot uzayda sıçınca ne oluyor?`,`M|Nereden çıktı bu?`,`Z|Gece aklıma geldi, uyuyamadım.`,`O|Torbaya yapıyorlar diye izledim ben.`,`M|Sonra?`,`O|Atıyorlar, yıldız gibi yanıyor atmosferde.`,`Z|Yani dilek tuttuğum yıldız...`,`M|Hahaha! Bok tuttun lan!`,[[`Sizin başka işiniz yok mu?`,20,`O|Yok.`,`Z|Net cevap.`],[`Ne diledin peki?`,25,`Z|İş.`,`M|O yüzden olmadı işte amk.`]],`O|Skandalsın aga. Bir daha göğe bakamam ben.`],
+ [`M|Düğün var cumartesi. Kim takım verecek bana?`,`O|Benimkini vereyim, içine ikinizi koyarız.`,`Z|Benimki dar gelir.`,`M|Kabanla giderim o zaman.`,`O|Ağustosta gittin sen kabanla, damat "kim bu" dedi.`,`M|Altını taktım mı? Taktım.`,`Z|Çeyrek diye çikolata taktın amına koyayım, eridi adamın üstünde.`,[[`Said'den bir şey ayarlayalım.`,20,`M|Eşofman mı giyeyim düğünde?`,`O|Halayda rahat edersin.`],[`Kaban güzel lan, sil süpür git.`,20,`M|Bak zevkli adam. Siz anlamazsınız.`,`Z|Kasketi de çıkarma, tam mafya cenazesi olur.`]],`O|Yemek var mı düğünde? Asıl onu söyle.`],
+ [`O|Doktora gittim, kolesterol çıktı.`,`M|Kaç?`,`O|Doktor önce oturdu, sonra söyledi.`,`Z|Ne yasak?`,`O|Yağ, et, hamur, tatlı.`,`M|Ne kaldı?`,`O|Marul.`,`Z|Marulla yaşanır mı lan? Tavşan mısın?`,[[`Dikkat et oğlum, şakası yok bunun.`,25,`O|Biliyorum be ya. Edeceğim. Yarın başlıyorum.`,`M|Ciddi ama, et. Senin tabutu kim taşıyacak amk?`],[`Yürüyüşe çıkın akşamları beraber.`,25,`Z|Olur, sahile kadar gidelim.`,`O|Sahilde kokoreççi var, tuzak bu.`]],`O|Bugün son döner. Ağlamayın lan arkamdan.`],
+ [`Z|Bu Müco dün bana borcunu ödedi.`,`O|Ne?!`,`Z|Yemin ederim. İki yüz lira verdi.`,`O|Hasta mı lan bu? Müco iyi misin?`,`M|Adam gibi ödedim, ne var bunda?`,`Z|Bir şey yok da... akşam üç yüz istedi.`,`O|Hahaha! Skandalsın aga, adam faiz işletiyor ters taraftan.`,[[`Verdin mi üç yüzü?`,20,`Z|Verdim amk, ödedi diye güvenmiştim.`,`M|Güven önemli.`],[`Bana da ödesene Müco.`,25,`M|Sana ne kadar vardı?`,`O|Sorma, Hasan'ın defteri ikinci cilde geçti.`]],`M|Yıl sonunda hepinizi kapatacağım. Hangi yıl, onu demedim.`]
+);
+KISA.push(
+ [`O|Şu dükkanın üstünde kaç kat var?`,`Z|Altı.`,`O|Asansör var mı?`,`Z|Var.`,`O|İyi. Merak ettim.`],
+ [`M|Ozi sana bir şey diyeceğim ama kızma.`,`Z|Deme o zaman.`,`M|Tamam.`,`Z|...Ne diyecektin lan?`,`M|Fermuarın açık.`],
+ [`Z|Dün rüyamda Onur'u gördüm.`,`O|Ne yapıyordum?`,`Z|Yemek yiyordun.`,`M|Rüya değil o, anı.`],
+ [`O|Beyler susayan var mı?`,`M|Var.`,`Z|Var.`,`O|İyi, bana da alın gelirken.`],
+ [`M|Yarın erken kalkacağım.`,`O|Kaçta?`,`M|On bir.`,`Z|Horozla yarış amk.`],
+ [`Z|Bu sokağın Wi-Fi'ı kimin?`,`M|Dişçinin.`,`Z|Şifresi?`,`M|"Dolgu123".`,`O|Skandalsın aga, bir yıldır niye söylemiyorsun?`],
+ [`O|Hasan bu halı kaç kilo çeker?`,[[`Büyükler kırk elli kilo.`,15,`O|Benim bacak kadar yani.`,`Z|Bir tanesi, evet.`],[`Kaldır da gör.`,20,`O|Kaldırırdım da belim... yeni düzeldi.`,`M|Belin 2009'dan beri yeni düzeliyor.`]]],
+ [`M|Şu gelen Selim değil mi?`,`Z|Hangi Selim?`,`M|Ona borcum var, arkana geçiyorum Onur.`,`O|Geç geç, rahat rahat sığarsın.`,`Z|Selim değilmiş lan, çık.`],
+ [`Z|Kaç yaşındayız biz ya?`,`O|Bozma moralimi.`,`M|Ben yirmi dokuz diyorum hâlâ.`,`Z|Üç senedir diyorsun.`],
+ [`O|Kokoreç kokuyor.`,`M|Bir şey kokmuyor.`,`O|Kokuyor. Üç sokak ötede.`,`Z|Köpek balığı gibi amk.`],
+ [`M|Hasan bir selfie çekelim mi?`,[[`Çek hadi.`,15,`Z|Onur arkaya geç, kadraj doldu.`,`O|Ben arkaya geçince manzara gidiyor diyorsunuz.`],[`Dükkanı da al, reklam olsun.`,20,`M|Aldım. Dört beğeni garanti.`,`Z|Üçü annesi.`]]],
+ [`Z|Sizce ben yakışıklı mıyım?`,`M|...`,`O|Hava da güzel bugün.`,`Z|Siktirin gidin lan.`],
+ [`O|Oğlum ayakkabım vuruyor.`,`Z|Yeni mi?`,`O|Yok, ayağım büyüdü galiba.`,`M|Kaç yaşında adam hâlâ büyüyor, skandal.`],
+ [`M|Bana bir atasözü söyleyin, durum atacağım.`,`Z|"İşleyen demir ışıldar."`,`M|O bana ters.`,`O|"Su uyur, Müco uyur."`],
+ [`Z|Taksi çağırsak kaça gider eve?`,`O|Yürü lan, on dakika.`,`Z|Yokuş var.`,`O|Senin yokuşun mu olur, bana sor onu.`],
+ [`O|Hasan sen bizi seviyor musun?`,[[`Seviyorum lan, ne oldu?`,25,`O|Bir şey yok. Sorayım dedim.`,`M|Duygulandı ayı.`],[`Ne istiyorsun?`,20,`O|Bir dürüm.`,`Z|Adam ciğerini biliyor.`]]],
+ [`M|Şu Arçelik'in önündeki dolap kaça acaba?`,`O|Alıp ne koyacaksın içine?`,`M|...Doğru.`,`Z|Fişi çekili kasket koyar.`],
+ [`Z|Dizi bitti dün. Adam ölmüş.`,`M|LAN İZLİYORDUM.`,`Z|Yedi sene oldu dizi çıkalı.`,`M|Yavaş izliyorum amına koyayım!`],
+ [`O|Şu simitçi bugün gelmedi.`,`Z|Dün yedi simidi alıp ödemeyen kimdi?`,`O|Beşti o.`,`M|Adam iflas etti, skandalsın aga.`],
+ [`M|Kaç gündür başım ağrıyor.`,`Z|Kasket sıkıyordur.`,`M|Çıkarırsam üşüyor.`,`O|İçi boş ya, rüzgar yapıyordur.`]
+);
+OZISOR.push(
+ ()=>[`Z|Bedri amca bu dükkanı kaç yılında açmış?`,[[`Ben doğmadan önce.`,15,`Z|Vay be. Biz üç gün aynı işte duramıyoruz.`,`M|Ben bir gün durdum, rekorum o.`],[`Sor kendisine, anlatır.`,15,`Z|Sorarım da iki saat sürer, namazı kaçırır adam.`,`O|Sen sorma, ben oturacak yer bulayım önce.`]]],
+ ()=>[`Z|Bedri amca bizi sevmiyor mu ya?`,[[`Seviyor, belli etmez.`,20,`Z|Hiç belli etmiyor ama.`,`O|Geçen bana "az ye" dedi. Sevgi bu.`],[`Kapıyı kapatmayın, sever.`,20,`M|Bir adım yana geçtim, bak.`,`Z|Onur geçsin, kapı o zaman açılır.`]]],
+ ()=>K.teslim.length?[`Z|Teslimat mı var? Arabada yer var mı, biz de gelelim.`,[[`Taşırsanız gelin.`,20,`Z|Vazgeçtim.`,`O|Ben kapıda beklerim, manevi destek.`],[`Üç kişiyi nereye koyayım?`,15,`M|Halıya sarılırım ben, hiç anlaşılmaz.`,`Z|Yanlış eve teslim ederler seni, iade gelirsin.`]]]:[`Z|Bugün araba boş mu? Bizi bir yere atsana.`,[[`Nereye?`,15,`Z|Düşünmedik daha.`,`O|Deniz olur.`,`M|Mayo yok amk.`],[`Taksi miyim ben?`,20,`O|Taksi olsan para isterdin, daha iyisin.`]]],
+ ()=>[`Z|Gelen müşteriler hep pazarlık yapıyor mu?`,[[`Hepsi. Bir tanesi yapmadı, korktum.`,20,`M|Ben olsam yarısını derim.`,`O|Sen yarısını dersin, onu da vermezsin.`],[`İşin tuzu biberi o.`,15,`Z|Ben utanıyorum ya, etiketi veriyorum direkt.`,`M|Bundan bana araba sattırın lan.`]]],
+ ()=>[`Z|Yengeye... yani biri var mı hayatında Hasan? Hiç anlatmıyorsun.`,[[`Var desem ne yapacaksınız?`,20,`O|OOO! Kim lan kim?`,`M|Desem dedi oğlum, yok demek ki. Üzülme Hasan.`],[`Dükkandan vakit mi var?`,15,`Z|Halıyla evlenecek bu adam.`,`O|Boşanınca yarısını da kesip verir.`]]]
+);
+ORTAM.push(`O|Lan bu sandviçi kim ısırdı?`,`Z|Ozan aramış. Ozan kim lan?`,`M|Üşüdüm.`,`O|Ağustosta üşüyen adam mı olur be ya.`,`Z|Yok abi, o dizi değil, öbürü.`,`M|Bana mesaj geldi... operatörmüş.`,`O|Çekirdek var mı?`,`Z|Kabukları yere atma, Hasan süpürüyor.`,`M|Kim koydu bu direği buraya?`,`O|Şu teyze bize mi bakıyor?`,`Z|Dik durun lan, bakıyor.`,`M|Yalan söylüyorsam şuradan şuraya... neyse yemin etmeyeyim.`,`O|Skandalsın aga, bunu hiç anlatmamıştın.`,`Z|Dur dur, baştan anlat, kaçırdım.`,`M|Şaka yapıyorum lan, hemen inanıyorsun.`,`O|Ben demiştim. Demedim mi?`,`Z|Demedin.`,`M|Kaça almışsın? Kazıklamışlar oğlum seni.`,`O|Belim ağrıdı, bir yere yaslanayım.`,`Z|Arabaya yaslanma, göçer amk.`,`M|Bugün günlerden ne?`,`Z|Cumartesi değil, onu biliyorum.`,`O|Şu şarkıyı kapat Allah aşkına.`,`M|Güzel şarkı lan bu.`,`Z|Şarjım bitiyor, hızlı söyle.`,`O|Yürüsek mi biraz? Yok, vazgeçtim.`);
+MGEL.push(`O|Hasan, müşteri! Biz yokuz say.`,`M|Hanımefendi buyurun, içeride. Yok ben çalışan değilim.`,`Z|Şşt. Sonra anlatırsın.`,`O|Kapıyı açın lan, geçsin insanlar.`,`M|Bu alır. Bak yürüyüşünden belli.`,`Z|Müco sırıtma, korkutuyorsun.`);
+MSAT.push(`O|Halı gitti! Ağır ağır, belinize dikkat.`,`M|Dedim ben, bu alır diye.`,`Z|Helal lan Hasan.`,`O|Akşam yemek kimden belli oldu.`,`M|Komisyonumu isterim, kapıyı ben açtım.`);
+MKAC.push(`Z|"Bir düşüneyim" dedi değil mi? Düşünmez o.`,`O|Fiyatı duyunca hızlandı adam.`,`M|Boş ver Hasan, zevksizmiş.`,`Z|Olsun, sonraki alır.`,`O|Yarım saat baktı be ya, skandal.`);
+BABAGEL.push(`O|Bedri amca, nasılsın? Dizler nasıl?`,`Z|Sigarayı at lan, Bedri amca geliyor.`,`M|Bedri amca elini öpeyim.`,`O|Toplanın, Bedri amca. Müco düzgün dur.`,`Z|Kolay gelsin Bedri amca. Biz de tam gidiyorduk.`);
+PSGIT.push([`O|Biz iki el atıp gelelim. Kaybeden kola alacak.`,`M|Ben para getirmedim, baştan söyleyeyim.`],[`Z|Hasan kaçtık, saat başı ücret ucuzmuş.`,`O|Müco'ya kol vermeyin, bozuyor.`],[`M|Turnuva varmış PS'cide.`,`Z|Üç kişilik turnuva, ödül çay. Gidiyoruz.`]);
+AKSAM.push([`Z|Hadi kapanış. Bugün de vatan için bir şey yapmadık.`,`M|Ben çok yoruldum valla.`,`O|Durmaktan yoruldu, skandalsın aga.`],[`O|Hasan biz kaçtık, acıktım.`,`Z|Yarın kaçta?`,`M|Aynı saat, aynı kaldırım.`],[`M|Işığı kapatmayı unutma Hasan.`,`Z|Adama iş öğretme lan. Hadi iyi akşamlar.`,`O|Hadi kardeşim, yarın görüşürüz.`]);
+const CAYISTE=[`Çay söylesene be ya, boğazım kurudu.`,`Çay yok mu lan, kaç dakikadır ayaktayız.`,`Biz buradayız aga, bir çay gelirse hayır demeyiz.`,`Hasan çaylar ne oldu? Söylemedin mi daha?`,`Konuşa konuşa ağzım kurudu, bir çay patlat.`,`Dün çay senden değildi, bugün sende sıra.`,`Bir çay içip susacağız, söz.`],
+ CAYSAG=[`Z|Eyvallah Hasan.`,`O|Eline sağlık be ya, demliymiş.`,`M|Adamsın. Valla adamsın.`,`O|Oh be. Şekeri dört at ama, hepsi benim.`,`Z|Tam zamanında geldi, sağ ol.`,`M|Çayı sevmem ama bedavaysa başka.`],
+ CAYYOK=[`M|Bir yere gitmiyoruz, sen işine bak.`,`Z|Kaldırım senin mi amk? Duruyoruz burada.`,`O|Skandalsın aga. Misafire böyle mi denir?`,`M|Kovulduk mu lan şimdi? Kovulmuş gibi yapmayalım.`,`Z|Çayı da gömdün Hasan, helal olsun.`,`O|Akşam annene söyleyeceğim, aç bıraktı bizi diye.`],
+ CAYMUCO=[[`M|Bende nakit yok lan.`,`Z|Kart?`,`M|...Evde.`],[`M|Ben çay içmiyorum zaten.`,`O|Dün altı bardak içtin lan.`,`M|Dün dündü.`],[`M|Olur, ben ısmarlarım.`,`Z|Harbiden mi?`,`M|Hasan yazsın deftere, ben sonra bakarım.`],[`M|Bir dakika, telefon çalıyor... alo?`,`O|Telefonu ters tutuyorsun amk.`]];
+const TAYFACAGIR=[`O|Hasaaan! Çık lan dışarı, biz geldik be ya!`,`M|Hasan! Bir gel iki dakika.`,`Z|Çıksana lan, ne yapıyorsun içeride?`,`O|Haso! Hasooo! Bedri amca gibi oldu lan.`,`M|Hasan bak kim geldi! Biz.`,`Z|Çık bir hava al, küf tuttun içeride.`,`O|Hasan gel, bir şey anlatacağız, skandal.`,`M|İçerideysen çık, yoksan da söyle.`];
 let TF=null; // kapıda duran tayfa
 const tHepsi=b=>TF.h.forEach(n=>n.bak=b),tBak=n=>TF.h.forEach(x=>x.bak=x===n?(pick(TF.h.filter(y=>y!==n)).g.position):n.g.position);
 async function tLaf(q){const[k,m]=q.split('|'),n=TF.t[k];tBak(n);if(R()<.5)n.bak=cam.position;if(/Hahaha/i.test(m))TF.h.forEach(x=>x!==n&&(x.konus=1.4));await konus(n,TKIM[k][1],m,null,{tut:1})}
@@ -1067,26 +1223,26 @@ async function tOyna(a){for(let i=0;i<a.length;i++){const q=a[i];if(Array.isArra
 // kutu açmadan, uzaktan duyulan laf
 function tSes(q,s){if(!TF)return;const[k,m]=q.split('|'),n=TF.t[k];n.konus=Math.min(3,.6+m.length*.05);if(!TF.h.some(x=>x.yol&&x.yol.length))tBak(n);alt(TKIM[k][1],m,s)}
 function tayfaGuncelle(dt){const f=TF;if(!f||!f.bekle||G.dia||G.cine||G.panel||G.kilit)return;const uz=Math.hypot(P.x+1.1,P.z-3.3);
- if(!!C!==f.c){f.c=!!C;if(C){f.sat=B.satis;f.sira=pick(MGEL)}else f.sira=pick(B.satis>f.sat?MSAT:MKAC);f.sz=C?.4:2.5}
+ if(!!C!==f.c){f.c=!!C;if(C){f.sat=B.satis;f.sira=sirada('tgel',MGEL)}else f.sira=B.satis>f.sat?sirada('tsat',MSAT):sirada('tkac',MKAC);f.sz=C?.4:2.5}
  if(f.sira){if((f.sz-=dt)<0&&altT<=0){tSes(f.sira);f.sira=null;f.sure=9}return}
- if((f.sure-=dt)<0){f.sure=7+R()*8;if(altT<=0&&uz<7&&!C){tSes(ORTAM[f.o++%ORTAM.length])}else{const n=pick(f.h);n.konus=1.5+R()*1.5;tBak(n)}}}
+ if((f.sure-=dt)<0){f.sure=7+R()*8;if(altT<=0&&uz<7&&!C){tSes(sirada('tort',ORTAM))}else{const n=pick(f.h);n.konus=1.5+R()*1.5;tBak(n)}}}
 const tayfaYakin=()=>TF&&TF.bekle&&!C&&!G.tasi&&G.akar&&Math.hypot(P.x+1.1,P.z-3.3)<2.9;
-async function tayfaTakil(){if(!TF||G.saidle)return;G.saidle=1;try{const no=K.kisa=(K.kisa||0)+1;await tOyna(no%3===0?pick(OZISOR)():KISA[no%KISA.length])}finally{G.odak=null;G.saidle=0;if(TF)TF.sure=8}}
+async function tayfaTakil(){if(!TF||G.saidle)return;G.saidle=1;try{const no=K.kisa=(K.kisa||0)+1;await tOyna(no%4===0?sirada('toz',OZISOR)():sirada('tkisa',KISA))}finally{G.odak=null;G.saidle=0;if(TF)TF.sure=8}}
 function tayfaYolla(yon){if(!TF)return;const{h}=TF;TF=null;h.forEach((n,i)=>{n.bak=null;n.vit=1.4+i*.08;yuru(n,yon>0?[[-.2+i*.3,3.7-i*.35],[4.6,3.0-i*.45],[24,1.5+i*.35]]:[[-4.2,2.6-i*.4],[-24,1.5+i*.35]]).then(()=>kaldir(n))})}
-async function tayfaPs(){await olunca(()=>!G.saidle);if(!TF||!TF.bekle)return;const l=pick(PSGIT);if(tayfaYakin()){await tOyna(l);const i=await konus(TF.t.Z,'Ozi','Sen geliyor musun?',['Dükkan var oğlum, nereye','Akşam uğrarım belki'],{tut:1});await tLaf(i?'O|Uğrarım dedi, uğramayacak. Skandalsın aga.':'M|Esnafın derdi bitmiyor amk. Hadi eyvallah.');G.odak=null}else for(const q of l){tSes(q,3);await bekle(3.1)}tayfaYolla(-1)}
-async function tayfaAksam(){if(!TF)return;for(const q of pick(AKSAM)){if(!TF)return;tSes(q,2.8);await bekle(2.9)}tayfaYolla(1)}
-async function tayfaGel(){await olunca(()=>!G.saidle);if(TF)return;const no=K.tayfa=(K.tayfa||0)+1,a=TAYFA[(no-1)%TAYFA.length],t={};
- Object.keys(TKIM).forEach((k,i)=>{const n=t[k]=ekle(KISI[TKIM[k][0]],-10.5-i*1.1,[2.5,2.9,2.2][i]);n.vit=1.75+i*.05;n.keyif=.7});const h=Object.values(t),orta=V(.05,0,3.1);TF={t,h,bekle:0,sure:10,o:R()*ORTAM.length|0,c:false};
+async function tayfaPs(){await olunca(()=>!G.saidle);if(!TF||!TF.bekle)return;const l=sirada('tps',PSGIT);if(tayfaYakin()){await tOyna(l);const i=await konus(TF.t.Z,'Ozi','Sen geliyor musun?',['Dükkan var oğlum, nereye','Akşam uğrarım belki'],{tut:1});await tLaf(i?'O|Uğrarım dedi, uğramayacak. Skandalsın aga.':'M|Esnafın derdi bitmiyor amk. Hadi eyvallah.');G.odak=null}else for(const q of l){tSes(q,3);await bekle(3.1)}tayfaYolla(-1)}
+async function tayfaAksam(){if(!TF)return;for(const q of sirada('tak',AKSAM)){if(!TF)return;tSes(q,2.8);await bekle(2.9)}tayfaYolla(1)}
+async function tayfaGel(){await olunca(()=>!G.saidle);if(TF)return;const no=K.tayfa=(K.tayfa||0)+1,a=sirada('tayfa',TAYFA),t={};
+ Object.keys(TKIM).forEach((k,i)=>{const n=t[k]=ekle(KISI[TKIM[k][0]],-10.5-i*1.1,[2.5,2.9,2.2][i]);n.vit=1.75+i*.05;n.keyif=.7});const h=Object.values(t),orta=V(.05,0,3.1);TF={t,h,bekle:0,sure:10,c:false};
  gorev('Tayfa geliyor','Onur, Müco ve Ozi dükkana doğru yürüyor');await Promise.all(Object.keys(t).map(k=>yuru(t[k],[[TYER[k][0]-1.2,TYER[k][1]],TYER[k]])));tHepsi(V(1.6,0,-1));
- let cagir=1;(async()=>{for(let i=no;cagir;i++){const[k,m]=TAYFAC[i%3];t[k].konus=1.8;alt(TKIM[k][1],m,3.2);await bekle(4.2)}})();
+ let cagir=1;(async()=>{for(let i=no;cagir;i++){const[k,m]=sirada('tcagir',TAYFACAGIR).split('|');t[k].konus=1.8;alt(TKIM[k][1],m,3.2);await bekle(4.2)}})();
  const ok=await git('Tayfanın yanına git',V(.05,0,2.1),2.3,'Tayfa kapıda, seni çağırıyor',{alt:'Onur, Müco ve Ozi dükkanın önünde',sure:32,y:2.3});cagir=0;
  if(!ok)tSes('M|Çıkmıyor lan. İşi var herhalde, bekleriz.',4);
  else{G.kilit=1;$('alt').replaceChildren();const x0=P.x,z0=P.z;bak(orta.x,1.6,orta.z,.7);await tw(.6,q=>{P.x=lerp(x0,.05,yum(q));P.z=lerp(z0,.95,yum(q))});tHepsi(cam.position);G.kilit=0;
-  if(no===1||R()<.6)await tOyna(no===1?OZISOR[0]():R()<.6?OZISOR[0]():pick(OZISOR)());await tOyna(a);
-  tHepsi(cam.position);const i=await konus(t.O,'Onur',pick(['Çay söylesene be ya, boğazım kurudu.','Çay yok mu lan, kaç dakikadır ayaktayız.','Biz buradayız aga, bir çay gelirse hayır demeyiz.']),['Dört çay söyle ₺160','Siktirin gidin lan, işim var','Çay Müco\'dan'],{tut:1});
-  if(i===0){harca('Tayfaya çay',160);puan(30,'dostluk');G.sabirB=15;ses.cay();TF.b=h.map(n=>{const c=bardak('cay');eline(n,c);n.poz='bardak';return[n,c]});await ic(cayB);birak(cayB);await tLaf(pick(['Z|Eyvallah Hasan.','O|Eline sağlık be ya, demliymiş.','M|Adamsın. Valla adamsın.']))}
-  else if(i===1){puan(25,'esnaf ağzı');await tLaf(pick(['M|Bir yere gitmiyoruz, sen işine bak.','Z|Kaldırım senin mi amk? Duruyoruz burada.','O|Skandalsın aga. Misafire böyle mi denir?']))}
-  else{puan(35,'Müco\'yu köşeye sıkıştırdın');await tLaf('M|Bende nakit yok lan.');await tLaf('Z|Kart?');await tLaf('M|...Evde.')}
+  if(no===1||R()<.6)await tOyna(no===1?OZISOR[0]():sirada('toz',OZISOR)());await tOyna(a);
+  tHepsi(cam.position);const i=await konus(t.O,'Onur',sirada('tcay',CAYISTE),['Dört çay söyle ₺160','Siktirin gidin lan, işim var','Çay Müco\'dan'],{tut:1});
+  if(i===0){harca('Tayfaya çay',160);puan(30,'dostluk');G.sabirB=15;ses.cay();TF.b=h.map(n=>{const c=bardak('cay');eline(n,c);n.poz='bardak';return[n,c]});await ic(cayB);birak(cayB);await tLaf(sirada('tsag',CAYSAG))}
+  else if(i===1){puan(25,'esnaf ağzı');await tLaf(sirada('tyok',CAYYOK))}
+  else{puan(35,'Müco\'yu köşeye sıkıştırdın');for(const q of sirada('tmuco',CAYMUCO))await tLaf(q)}
   if(R()<.35){await tLaf('M|Ha, bizim yengenin arkadaşı halı bakıyormuş, buraya yolladım.');B.ek=1}G.odak=null}
  // kenara çekilip kapıda beklerler
  Object.keys(t).forEach(k=>{t[k].bak=null;t[k].vit=1.1;yuru(t[k],[TBEK[k]])});TF.bekle=1;
@@ -1190,7 +1346,7 @@ async function basla(yeni){ses.bas();if(yeni)K=YENI();gosP=K.para;await kara(1,.
  trafikKur();yayaKur();
  G.cine={a:V(-1.3,1.35,7.4),b:V(1.6,1.6,7.0),h:V(-.9,1.75,0),k:V(-.3,1.8,0),t:0,f0:58,f1:54};(async()=>{let y=0;while(!$('gir').hidden){await tw(14,t=>{if(G.cine&&!$('gir').hidden)G.cine.t=y?1-t:t});y^=1}})();
  const k=oku(),b=$('bbas');b.disabled=false;b.textContent=k?`Devam et, ${(k.gun-1)%30+1}. gün`:'Kepengi aç';if(k){K=k;$('byeni').hidden=false;$('byeni').onclick=()=>{$('byeni').disabled=b.disabled=true;basla(true)}}b.onclick=()=>{b.disabled=$('byeni').disabled=true;basla(false)};
- self.HASAN={insan,araba,minibus,insanG:insanGuncelle,kisi:l=>l.map(k=>ekle(typeof k==='string'?KISI[k]:MUS[k].g,0,3)),G,P,N,S,ses,T4,T6,rulolar,acik,cam,renderer,guncelle,get K(){return K},get C(){return C},get B(){return B},musteri,overlokTuru,teslimat,cayMolasi,tayfaGel,TAYFA,KISA,OZISOR,tayfaTakil,tayfaPs,tayfaAksam,get TF(){return TF},saidSohbet,ruloSec,get said(){return said},P0:KISI,arkadas,babaGel,oner,telefon,kepenkKur,ruloAc,eylemler};
+ self.HASAN={insan,araba,minibus,insanG:insanGuncelle,kisi:l=>l.map(k=>ekle(typeof k==='string'?KISI[k]:MUS[k].g,0,3)),G,P,N,S,ses,T4,T6,rulolar,acik,cam,renderer,guncelle,get K(){return K},get C(){return C},get B(){return B},musteri,overlokTuru,teslimat,cayMolasi,tayfaGel,TAYFA,KISA,OZISOR,sirada,MUH:{SOHBET,SAIDLAF,SAIDDURUM,BABASOR,BABAC,BABALAF,BABACEV,NASIHAT,BABA,ORTAM,MGEL,MSAT,MKAC,BABAGEL,PSGIT,AKSAM,CAYSAG,CAYYOK,CAYMUCO,TAYFACAGIR,YZ},tayfaTakil,tayfaPs,tayfaAksam,get TF(){return TF},saidSohbet,ruloSec,get said(){return said},P0:KISI,arkadas,babaGel,oner,telefon,kepenkKur,ruloAc,eylemler};
  if(!G.dis)requestAnimationFrame(kare)})();
 </script>
 </body>
