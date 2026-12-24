@@ -4,7 +4,7 @@ Tarayıcıda ve telefonda oynanan, birinci şahıs 3D halı dükkanı oyunu. Kep
 
 ## Oynamak
 
-`index.html` ile `insanlar.js` aynı klasörde durmalıdır, kurulum gerekmez. İnsan modelleri sıkıştırılmış olduğu için güncel bir tarayıcı gerekir (iPhone'da iOS 16.4 ve sonrası). Three.js ve yazı tipleri internetten yüklendiği için bağlantı gerekir.
+`index.html`, `insanlar.js` ve `urun` klasörü yan yana durmalıdır, kurulum gerekmez. İnsan modelleri sıkıştırılmış olduğu için güncel bir tarayıcı gerekir (iPhone'da iOS 16.4 ve sonrası). Three.js ve yazı tipleri internetten yüklendiği için bağlantı gerekir.
 
 GitHub Pages ile yayınlamak için: **Settings > Pages > Deploy from a branch > main / (root) > Save**. Birkaç dakika sonra oyun `https://KULLANICI-ADI.github.io/DEPO-ADI/` adresinde açılır.
 
@@ -24,6 +24,7 @@ GitHub Pages ile yayınlamak için: **Settings > Pages > Deploy from a branch > 
 |---|---|
 | `index.html` | Oyunun tamamı: arayüz, sahneler, araçlar, trafik, karakterler, oynanış |
 | `insanlar.js` | İnsan modelleri: beden, yüz, saç, kıyafet ve hareket iskeleti |
+| `urun/` | Oyun içi mağazadaki ürün görselleri |
 | `build.sh` | Eski `src` parçalarını birleştirir. `src` depoda olmadığı için çalıştırma, `index.html` dosyasını boşaltır |
 
 Değişiklikler doğrudan `index.html` içinde yapılır.
